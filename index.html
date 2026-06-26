@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DMS 수신거부 자동화 관리 시스템</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.10.0/tabler-icons.min.css">
+<style>
+:root {
+  --s0:#F4F4F2;--s1:#EBEBEA;--s2:#FFFFFF;
+  --tp:#1A1A19;--ts:#5A5A58;--tm:#8C8C8A;
+  --bd:rgba(0,0,0,0.09);--bds:rgba(0,0,0,0.16);
+  --bda:#2563EB;--bdd:#DC2626;--bdsc:#16A34A;--bdw:#D97706;
+  --fa:#2563EB;--fah:#1D4ED8;--oa:#FFFFFF;
+  --bga:#EFF6FF;--bgd:#FEF2F2;--bgs:#F0FDF4;--bgw:#FFFBEB;
+  --ta:#1D4ED8;--td:#DC2626;--tsc:#15803D;--tw:#B45309;
+  --r:6px;--f:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;--fm:'SF Mono','Fira Code',monospace;
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --s0:#141413;--s1:#1F1F1E;--s2:#2A2A28;
+    --tp:#F0F0EE;--ts:#A0A09E;--tm:#6A6A68;
+    --bd:rgba(255,255,255,0.09);--bds:rgba(255,255,255,0.16);
+    --bga:#1E3A5F;--bgd:#3B1515;--bgs:#1A3A1A;--bgw:#3B2A00;
+    --ta:#60A5FA;--td:#F87171;--tsc:#4ADE80;--tw:#FCD34D;
+  }
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;overflow:hidden;}
+body{font-family:var(--f);font-size:14px;color:var(--tp);background:var(--s0);}
+.app{display:flex;height:100vh;}
+.sidebar{width:216px;background:var(--s1);border-right:.5px solid var(--bd);display:flex;flex-direction:column;flex-shrink:0;}
+.logo{padding:18px 16px 14px;border-bottom:.5px solid var(--bd);}
+.logo .brand{font-size:15px;font-weight:600;color:var(--tp);letter-spacing:-.3px;}
+.logo .sub{font-size:11px;color:var(--tm);margin-top:2px;}
+.nav-sec{padding:8px 0;flex:1;overflow-y:auto;}
+.nav-lbl{font-size:10px;font-weight:600;color:var(--tm);letter-spacing:.06em;text-transform:uppercase;padding:10px 16px 4px;}
+.ni{display:flex;align-items:center;gap:9px;padding:9px 16px;font-size:13px;color:var(--ts);cursor:pointer;border:none;background:none;width:100%;text-align:left;transition:background .12s;font-family:var(--f);}
+.ni:hover{background:var(--s0);color:var(--tp);}
+.ni.active{background:var(--bga);color:var(--ta);font-weight:500;}
+.ni i{font-size:16px;flex-shrink:0;}
+.sf{padding:12px 16px;border-top:.5px solid var(--bd);}
+.sf .role{font-size:11px;color:var(--tm);}
+.sf .dlr{font-size:12px;color:var(--ts);margin-top:2px;font-weight:500;}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0;}
+.topbar{padding:11px 20px;border-bottom:.5px solid var(--bd);background:var(--s2);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.topbar h1{font-size:15px;font-weight:600;color:var(--tp);letter-spacing:-.2px;}
+.content{flex:1;overflow-y:auto;padding:18px 20px;}
+.page{display:none;}
+.page.active{display:block;}
+
+/* Cards */
+.card{background:var(--s2);border:.5px solid var(--bd);border-radius:12px;overflow:hidden;margin-bottom:14px;}
+.ch{padding:11px 16px;border-bottom:.5px solid var(--bd);display:flex;align-items:center;justify-content:space-between;background:var(--s1);}
+.ch h2{font-size:13px;font-weight:500;color:var(--tp);display:flex;align-items:center;gap:6px;}
+.ch h2 i{font-size:15px;color:var(--tm);}
+
+/* Buttons */
+.btn{font-size:12px;padding:5px 12px;border:.5px solid var(--bds);border-radius:var(--r);background:var(--s2);color:var(--tp);cursor:pointer;display:inline-flex;align-items:center;gap:5px;height:30px;white-space:nowrap;font-family:var(--f);transition:background .1s;}
+.btn:hover{background:var(--s1);}
+.btn:disabled{opacity:.4;cursor:not-allowed;}
+.btn-a{background:var(--fa);color:var(--oa);border-color:var(--fa);}
+.btn-a:hover{background:var(--fah);}
+.btn-d{border-color:var(--bdd);color:var(--td);}
+.btn-d:hover{background:var(--bgd);}
+.btn-sm{font-size:11px;padding:3px 9px;height:26px;}
+
+/* Badges */
+.bdg{font-size:11px;padding:2px 8px;border-radius:var(--r);font-weight:500;display:inline-flex;align-items:center;gap:3px;white-space:nowrap;}
+.bs{background:var(--bgs);color:var(--tsc);}
+.bw{background:var(--bgw);color:var(--tw);}
+.bdn{background:var(--bgd);color:var(--td);}
+.bn{background:var(--s1);color:var(--ts);border:.5px solid var(--bd);}
+.bac{background:var(--bga);color:var(--ta);}
+
+/* Tags */
+.tag{display:inline-flex;align-items:center;gap:3px;font-size:11px;padding:2px 7px;border-radius:var(--r);font-weight:500;}
+.ts-{background:#EFF6FF;color:#1D4ED8;}
+.tm-{background:#FFFBEB;color:#B45309;}
+.td-{background:#F0FDF4;color:#15803D;}
+
+/* Tables */
+table{width:100%;border-collapse:collapse;font-size:12px;}
+th{padding:8px 12px;text-align:left;font-size:11px;font-weight:500;color:var(--tm);border-bottom:.5px solid var(--bd);background:var(--s1);white-space:nowrap;}
+td{padding:9px 12px;color:var(--tp);border-bottom:.5px solid var(--bd);vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+.tr-c:hover td{background:var(--s1);cursor:pointer;}
+
+/* Stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px;}
+.sc{background:var(--s2);border:.5px solid var(--bd);border-radius:12px;padding:14px 16px;}
+.sl{font-size:11px;color:var(--tm);margin-bottom:6px;}
+.sv{font-size:24px;font-weight:600;color:var(--tp);letter-spacing:-.5px;}
+.ss{font-size:11px;color:var(--ts);margin-top:3px;}
+
+/* Filter bar */
+.fb{padding:10px 16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-bottom:.5px solid var(--bd);background:var(--s1);}
+.fb input,.fb select{font-size:12px;padding:5px 10px;border:.5px solid var(--bd);border-radius:var(--r);background:var(--s2);color:var(--tp);height:30px;font-family:var(--f);}
+.fb input:focus,.fb select:focus{outline:none;border-color:var(--bda);}
+
+/* Tabs */
+.tab-bar{display:flex;border-bottom:.5px solid var(--bd);background:var(--s1);}
+.tb{font-size:13px;padding:10px 18px;border:none;background:none;color:var(--ts);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;font-family:var(--f);display:flex;align-items:center;gap:6px;transition:color .1s;}
+.tb:hover{color:var(--tp);}
+.tb.active{color:var(--ta);border-bottom-color:var(--fa);font-weight:500;}
+.tc{display:none;}
+.tc.active{display:block;}
+
+/* Dots */
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;flex-shrink:0;}
+.deny{background:#DC2626;}.allow{background:#16A34A;}.none{background:#8C8C8A;}
+
+/* Chips */
+.chip{font-size:11px;padding:2px 7px;border-radius:var(--r);border:.5px solid var(--bd);}
+.cy{background:var(--bgs);border-color:var(--bdsc);color:var(--tsc);}
+.cn{background:var(--bgd);border-color:var(--bdd);color:var(--td);}
+.c-{background:var(--s1);color:var(--tm);}
+
+/* Detail grid */
+.dg{display:grid;grid-template-columns:1fr 1fr;gap:10px 20px;}
+.di .k{font-size:11px;color:var(--tm);margin-bottom:2px;}
+.di .v{font-size:13px;color:var(--tp);}
+.dvd{border:none;border-top:.5px solid var(--bd);margin:12px 0;}
+
+/* Flow */
+.flow{background:var(--s1);border:.5px solid var(--bd);border-radius:var(--r);padding:12px 16px;margin-bottom:14px;display:flex;align-items:center;gap:4px;flex-wrap:wrap;}
+.fs{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ts);}
+.fi{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;}
+.fa_{color:var(--tm);margin:0 4px;font-size:14px;}
+.fs.done .fi{background:var(--bgs);color:var(--tsc);}
+.fs.active .fi{background:var(--bga);color:var(--ta);}
+.fs.idle .fi{background:var(--s0);color:var(--tm);border:.5px solid var(--bd);}
+
+/* Timeline */
+.tli{display:flex;gap:12px;padding:10px 0;border-bottom:.5px solid var(--bd);}
+.tli:last-child{border-bottom:none;}
+.tld{width:8px;height:8px;border-radius:50%;margin-top:5px;flex-shrink:0;}
+.tlb{flex:1;}
+.tlt{font-size:12px;font-weight:500;color:var(--tp);margin-bottom:2px;}
+.tlm{font-size:11px;color:var(--tm);display:flex;gap:8px;flex-wrap:wrap;}
+
+/* Change panel */
+.cp{background:var(--s1);border:.5px solid var(--bd);border-radius:var(--r);padding:14px;}
+.rg{display:flex;gap:10px;margin-bottom:12px;}
+.ro{flex:1;border:.5px solid var(--bd);border-radius:var(--r);padding:10px 12px;cursor:pointer;display:flex;align-items:center;gap:8px;font-size:13px;transition:border-color .15s,background .15s;}
+.ro:hover{border-color:var(--bds);}
+.ro.sd{border-color:var(--bdd);background:var(--bgd);color:var(--td);}
+.ro.sa{border-color:var(--bdsc);background:var(--bgs);color:var(--tsc);}
+.wb{display:none;background:var(--bgw);border:.5px solid var(--bdw);border-radius:var(--r);padding:10px 12px;font-size:12px;color:var(--tw);gap:8px;margin-top:10px;}
+.wb.show{display:flex;align-items:flex-start;}
+
+/* Lead rows */
+.lr{display:flex;align-items:center;gap:12px;padding:11px 16px;border-bottom:.5px solid var(--bd);cursor:pointer;transition:background .1s;}
+.lr:hover{background:var(--s1);}
+.lr:last-child{border-bottom:none;}
+.av{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;flex-shrink:0;}
+
+/* Spinner */
+.sp{display:inline-block;width:12px;height:12px;border:2px solid var(--bd);border-top-color:var(--fa);border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.lv{transition:background .4s;}
+.fl{background:var(--bgs)!important;}
+.ffl{background:var(--bgd)!important;}
+
+/* Msg preview */
+.mp{background:var(--s1);border:.5px solid var(--bd);border-radius:var(--r);padding:10px 12px;font-size:12px;color:var(--ts);line-height:1.7;}
+.mp strong{color:var(--tp);font-weight:500;}
+
+/* Modal */
+.mo{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:200;align-items:center;justify-content:center;}
+.mo.open{display:flex;}
+.md{background:var(--s2);border-radius:12px;border:.5px solid var(--bd);width:460px;max-height:85vh;overflow-y:auto;}
+.mh{padding:13px 18px;border-bottom:.5px solid var(--bd);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--s2);z-index:1;}
+.mh h3{font-size:14px;font-weight:500;}
+.mb{padding:16px 18px;font-size:13px;line-height:1.7;}
+.mf{padding:12px 18px;border-top:.5px solid var(--bd);display:flex;justify-content:flex-end;gap:8px;}
+.dr{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:.5px solid var(--bd);font-size:12px;}
+.dr:last-child{border-bottom:none;}
+.dr .k{color:var(--tm);}
+.dr .v{color:var(--tp);}
+.eb{background:var(--bgd);border:.5px solid var(--bdd);border-radius:var(--r);padding:8px 12px;font-size:12px;color:var(--td);display:flex;align-items:flex-start;gap:6px;margin-bottom:10px;}
+
+/* Toast */
+.toast{position:fixed;bottom:22px;right:22px;background:var(--s2);border:.5px solid var(--bd);border-radius:10px;padding:10px 16px;font-size:13px;color:var(--tp);display:flex;align-items:center;gap:8px;z-index:300;opacity:0;transform:translateY(8px);transition:opacity .2s,transform .2s;pointer-events:none;max-width:320px;box-shadow:0 4px 16px rgba(0,0,0,.12);}
+.toast.show{opacity:1;transform:translateY(0);}
+
+.es{text-align:center;padding:36px 20px;color:var(--tm);}
+.es i{font-size:30px;display:block;margin-bottom:8px;}
+.es p{font-size:13px;}
+.sl-{font-size:11px;font-weight:600;color:var(--tm);letter-spacing:.05em;text-transform:uppercase;margin-bottom:8px;}
+.li{padding:8px 16px;border-bottom:.5px solid var(--bd);font-size:12px;display:flex;gap:10px;align-items:center;}
+.li:last-child{border-bottom:none;}
+textarea.rs{width:100%;padding:7px 10px;border:.5px solid var(--bd);border-radius:var(--r);background:var(--s2);color:var(--tp);font-size:12px;font-family:var(--f);resize:none;line-height:1.5;}
+textarea.rs:focus{outline:none;border-color:var(--bda);}
+.fl_{font-size:12px;font-weight:500;color:var(--ts);display:block;margin-bottom:4px;}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="logo">
+      <div class="brand">DMS 수신거부</div>
+      <div class="sub">Volvo Cars Korea</div>
+    </div>
+    <div class="nav-sec">
+      <div class="nav-lbl">메인</div>
+      <button class="ni active" onclick="showPage('dashboard',this)"><i class="ti ti-layout-dashboard"></i> 대시보드</button>
+      <div class="nav-lbl">연동</div>
+      <button class="ni" onclick="showPage('sync',this)"><i class="ti ti-refresh"></i> 슈어엠 연동</button>
+      <div class="nav-lbl">관리</div>
+      <button class="ni" onclick="showPage('history',this)"><i class="ti ti-list"></i> 수신거부 이력</button>
+      <button class="ni" onclick="showPage('manual',this)"><i class="ti ti-edit"></i> 수동 관리</button>
+      <button class="ni" onclick="showPage('notify',this)"><i class="ti ti-send"></i> 처리 안내 발송</button>
+    </div>
+    <div class="sf">
+      <div class="role">딜러사 권한</div>
+      <div class="dlr">코오롱오토모티브</div>
+    </div>
+  </div>
+
+  <!-- Main -->
+  <div class="main">
+    <div class="topbar">
+      <h1 id="page-title">대시보드</h1>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <span class="bdg bs"><i class="ti ti-check" style="font-size:10px"></i> 슈어엠 연동 정상</span>
+        <span style="font-size:12px;color:var(--tm);">최종 동기화: 방금 전</span>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- ══ 대시보드 ══ -->
+      <div class="page active" id="page-dashboard">
+        <div class="stats">
+          <div class="sc"><div class="sl">총 수신거부</div><div class="sv" id="s-total">247</div><div class="ss">누적 전체</div></div>
+          <div class="sc"><div class="sl">이번 달 신규</div><div class="sv" style="color:var(--td)" id="s-month">18</div><div class="ss">2026년 6월</div></div>
+          <div class="sc"><div class="sl">수신거부 해지</div><div class="sv" style="color:var(--tsc)" id="s-revoked">5</div><div class="ss">이번 달 재동의</div></div>
+          <div class="sc"><div class="sl">통지 미발송</div><div class="sv" style="color:var(--tw)" id="s-pending">3</div><div class="ss">14일 기한 내</div></div>
+        </div>
+        <div class="card">
+          <div class="ch"><h2><i class="ti ti-refresh"></i> 슈어엠 실시간 연동 현황</h2><button class="btn btn-sm" onclick="simSync()"><i class="ti ti-refresh" style="font-size:11px"></i> 수동 동기화</button></div>
+          <div style="padding:14px 16px;">
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px;"><span style="color:var(--ts)">마지막 배치 동기화</span><span style="font-weight:500" id="sync-time">26.06.26 14:32</span></div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px;"><span style="color:var(--ts)">동기화된 건수</span><span style="font-weight:500">3건 (신규 2건, 해지 1건)</span></div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;"><span style="color:var(--ts)">080 수신거부 번호</span><span style="color:var(--ta);font-weight:500">080-139-5698</span></div>
+            <div id="sync-prog" style="display:none;margin-top:10px;">
+              <div style="font-size:12px;color:var(--ts);margin-bottom:4px;" id="sync-msg">연결 중...</div>
+              <div style="background:var(--s1);border-radius:4px;height:5px;overflow:hidden;"><div id="sync-bar" style="height:100%;background:var(--fa);border-radius:4px;width:0%;transition:width .6s ease;"></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="ch"><h2><i class="ti ti-alert-triangle"></i> 통지 발송 필요 건</h2><span class="bdg bw" id="pend-badge">3건 미발송</span></div>
+          <table>
+            <thead><tr><th>고객명</th><th>수신거부 번호</th><th>수신거부 일시</th><th>D-day</th><th>액션</th></tr></thead>
+            <tbody>
+              <tr id="drow-1"><td>김○○</td><td style="font-family:var(--fm)">010-****-3421</td><td>26.06.14 09:12</td><td><span class="bdg bdn">D-2</span></td><td><button class="btn btn-sm btn-a" onclick="dashSend('drow-1','김○○')"><i class="ti ti-send" style="font-size:10px"></i> 즉시 발송</button></td></tr>
+              <tr id="drow-2"><td>이○○</td><td style="font-family:var(--fm)">010-****-7810</td><td>26.06.18 11:45</td><td><span class="bdg bw">D-6</span></td><td><button class="btn btn-sm btn-a" onclick="dashSend('drow-2','이○○')"><i class="ti ti-send" style="font-size:10px"></i> 즉시 발송</button></td></tr>
+              <tr id="drow-3"><td>박○○</td><td style="font-family:var(--fm)">010-****-2255</td><td>26.06.20 16:30</td><td><span class="bdg bn">D-8</span></td><td><button class="btn btn-sm btn-a" onclick="dashSend('drow-3','박○○')"><i class="ti ti-send" style="font-size:10px"></i> 즉시 발송</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ══ 슈어엠 연동 ══ -->
+      <div class="page" id="page-sync">
+        <div class="card">
+          <div class="ch"><h2><i class="ti ti-building-store"></i> 딜러사별 연동 상태</h2></div>
+          <table>
+            <thead><tr><th>딜러사</th><th>080 번호</th><th>연동 상태</th><th>최근 동기화</th><th>누적 수신거부</th></tr></thead>
+            <tbody>
+              <tr><td>코오롱오토모티브</td><td style="color:var(--ta);font-family:var(--fm)">080-139-5698</td><td><span class="bdg bs">정상</span></td><td>26.06.26 14:32</td><td>247건</td></tr>
+              <tr><td>아주오토리움</td><td style="color:var(--ta);font-family:var(--fm)">080-139-5693</td><td><span class="bdg bs">정상</span></td><td>26.06.26 14:30</td><td>183건</td></tr>
+              <tr><td>천하자동차</td><td style="color:var(--ta);font-family:var(--fm)">080-139-5694</td><td><span class="bdg bs">정상</span></td><td>26.06.26 14:31</td><td>95건</td></tr>
+              <tr><td>에이치모터스</td><td style="color:var(--ta);font-family:var(--fm)">080-139-5695</td><td><span class="bdg bw">지연</span></td><td>26.06.26 10:15</td><td>122건</td></tr>
+              <tr><td>아이언모터스</td><td style="color:var(--ta);font-family:var(--fm)">080-139-5696</td><td><span class="bdg bs">정상</span></td><td>26.06.26 14:29</td><td>74건</td></tr>
+              <tr><td>아이비모터스</td><td style="color:var(--ta);font-family:var(--fm)">080-139-5697</td><td><span class="bdg bs">정상</span></td><td>26.06.26 14:28</td><td>61건</td></tr>
+              <tr><td>태영모터스</td><td style="color:var(--ta);font-family:var(--fm)">080-139-5699</td><td><span class="bdg bs">정상</span></td><td>26.06.26 14:27</td><td>48건</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card">
+          <div class="ch"><h2><i class="ti ti-clock"></i> 최근 연동 로그</h2></div>
+          <div id="sync-log" style="max-height:260px;overflow-y:auto;">
+            <div class="li"><span style="color:var(--tm);white-space:nowrap;font-family:var(--fm)">14:32:01</span><span class="tag ts-">슈어엠</span><span>코오롱오토모티브 — 010-****-3421 수신거부</span><span class="bdg bs" style="margin-left:auto">처리완료</span></div>
+            <div class="li"><span style="color:var(--tm);white-space:nowrap;font-family:var(--fm)">14:31:44</span><span class="tag ts-">슈어엠</span><span>아주오토리움 — 010-****-8824 수신거부 해지</span><span class="bdg bs" style="margin-left:auto">처리완료</span></div>
+            <div class="li"><span style="color:var(--tm);white-space:nowrap;font-family:var(--fm)">14:30:12</span><span class="tag ts-">슈어엠</span><span>천하자동차 — 010-****-5512 수신거부</span><span class="bdg bs" style="margin-left:auto">처리완료</span></div>
+            <div id="new-logs"></div>
+          </div>
+          <div style="padding:10px 16px;border-top:.5px solid var(--bd);"><button class="btn" onclick="addLog()"><i class="ti ti-plus" style="font-size:11px"></i> 수신거부 인입 시뮬레이션</button></div>
+        </div>
+      </div>
+
+      <!-- ══ 수신거부 이력 ══ -->
+      <div class="page" id="page-history">
+        <div class="card">
+          <div class="fb">
+            <input type="text" id="h-q" placeholder="고객명 / 전화번호" style="width:160px;" oninput="renderHist()">
+            <select id="h-ch" onchange="renderHist()"><option value="">전체 발송주체</option><option value="DLR">DLR</option></select>
+            <select id="h-dl" onchange="renderHist()"><option value="">전체 딜러사</option><option>코오롱오토모티브</option><option>아주오토리움</option><option>천하자동차</option><option>에이치모터스</option></select>
+            <select id="h-st" onchange="renderHist()"><option value="">전체 처리구분</option><option value="deny">수신거부</option><option value="allow">수신거부 해지</option></select>
+            <button class="btn" style="margin-left:auto;" onclick="toast('이력 엑셀 추출 완료')"><i class="ti ti-download" style="font-size:11px"></i> 엑셀 추출</button>
+          </div>
+          <div style="overflow-x:auto;"><table><thead><tr><th>고객명</th><th>수신거부 번호</th><th>발송주체</th><th>딜러사</th><th>처리구분</th><th>의사표시 일시</th><th>처리 일시</th><th>처리 유형</th><th>통지 발송</th><th>채널 동의</th><th></th></tr></thead><tbody id="h-tbody"></tbody></table></div>
+        </div>
+      </div>
+
+      <!-- ══ 수동 관리 ══ -->
+      <div class="page" id="page-manual">
+        <div class="card">
+          <div class="tab-bar">
+            <button class="tb active" onclick="swTab('t-ib',this)"><i class="ti ti-inbox"></i> 수신거부 인입 처리</button>
+            <button class="tb" onclick="swTab('t-ld',this)"><i class="ti ti-user-search"></i> 리드 고객 검색 및 이력 변경</button>
+          </div>
+          <!-- 탭1 인입 -->
+          <div class="tc active" id="t-ib">
+            <div class="fb">
+              <input type="text" id="ib-q" placeholder="인입 고객명 또는 전화번호" style="width:220px;" oninput="srchIb()">
+              <button class="btn btn-a" onclick="srchIb()"><i class="ti ti-search" style="font-size:11px"></i> 검색</button>
+            </div>
+            <div id="ib-res"><div class="es"><i class="ti ti-inbox"></i><p>수신거부 인입 번호 또는 고객명을 검색하세요.</p></div></div>
+          </div>
+          <!-- 탭2 리드 -->
+          <div class="tc" id="t-ld">
+            <div class="fb">
+              <input type="text" id="ld-q" placeholder="고객명, 전화번호, 차량번호" style="width:200px;" oninput="srchLd()">
+              <select id="ld-dl" onchange="srchLd()" style="width:140px;"><option value="">전체 딜러사</option><option>코오롱오토모티브</option><option>아주오토리움</option><option>천하자동차</option><option>에이치모터스</option></select>
+              <button class="btn btn-a" onclick="srchLd()"><i class="ti ti-search" style="font-size:11px"></i> 검색</button>
+            </div>
+            <div id="ld-list"><div class="es"><i class="ti ti-users"></i><p>고객명, 전화번호 또는 차량번호로 검색하세요.</p></div></div>
+            <div id="ld-det" style="display:none;border-top:.5px solid var(--bd);">
+              <div style="padding:13px 16px;border-bottom:.5px solid var(--bd);display:flex;align-items:center;justify-content:space-between;">
+                <div style="display:flex;align-items:center;gap:10px;">
+                  <button class="btn btn-sm" onclick="closeLd()"><i class="ti ti-arrow-left" style="font-size:11px"></i> 목록</button>
+                  <div class="av" id="ld-av" style="background:var(--bga);color:var(--ta);">박</div>
+                  <div><div style="font-size:14px;font-weight:500;" id="ld-nm">박민준</div><div style="font-size:12px;color:var(--tm);" id="ld-ph">010-3344-****</div></div>
+                </div>
+                <div id="ld-sb" class="bdg bdn">수신거부 중</div>
+              </div>
+              <div style="display:flex;background:var(--s1);border-bottom:.5px solid var(--bd);">
+                <button class="tb active" id="dt-i" onclick="swDt('i')" style="font-size:12px;padding:8px 14px;"><i class="ti ti-info-circle"></i> 기본 정보</button>
+                <button class="tb" id="dt-h" onclick="swDt('h')" style="font-size:12px;padding:8px 14px;"><i class="ti ti-history"></i> 수신거부 이력</button>
+                <button class="tb" id="dt-c" onclick="swDt('c')" style="font-size:12px;padding:8px 14px;"><i class="ti ti-pencil"></i> 상태 변경</button>
+              </div>
+              <div id="dt-i-c" style="padding:14px 16px;">
+                <div class="dg" style="margin-bottom:12px;">
+                  <div class="di"><div class="k">딜러사</div><div class="v" id="ld-dlv">—</div></div>
+                  <div class="di"><div class="k">등록 경로</div><div class="v" id="ld-src">—</div></div>
+                  <div class="di"><div class="k">차량번호</div><div class="v" id="ld-car">—</div></div>
+                  <div class="di"><div class="k">모델</div><div class="v" id="ld-mod">—</div></div>
+                  <div class="di"><div class="k">최근 의사표시</div><div class="v" id="ld-exp">—</div></div>
+                  <div class="di"><div class="k">처리 유형</div><div class="v" id="ld-typ">—</div></div>
+                </div>
+                <hr class="dvd">
+                <div class="sl-">채널별 동의 현황 (VCK·DLR 전체)</div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;" id="ld-ch"></div>
+                <div style="font-size:11px;color:var(--tm);"><i class="ti ti-info-circle" style="font-size:12px"></i> 수신거부 등록 시 VCK·DLR 모든 마케팅 채널에 일괄 적용됩니다.</div>
+              </div>
+              <div id="dt-h-c" style="display:none;padding:14px 16px;"><div id="ld-tl"></div></div>
+              <div id="dt-c-c" style="display:none;padding:14px 16px;">
+                <div class="cp">
+                  <div class="sl-" style="margin-bottom:10px;">수신동의 상태 변경</div>
+                  <div class="rg">
+                    <div class="ro" id="opt-deny" onclick="pickChg('deny')"><i class="ti ti-ban"></i> 수신거부 처리</div>
+                    <div class="ro" id="opt-allow" onclick="pickChg('allow')"><i class="ti ti-circle-check"></i> 수신거부 해지</div>
+                  </div>
+                  <label class="fl_">변경 사유 (선택)</label>
+                  <textarea class="rs" id="chg-r" rows="2" placeholder="예: 고객 직접 요청 (인바운드 콜)"></textarea>
+                  <div class="wb" id="chg-w"><i class="ti ti-alert-triangle" style="font-size:14px;flex-shrink:0;"></i><span id="chg-wt"></span></div>
+                  <div style="margin-top:12px;display:flex;gap:8px;align-items:center;">
+                    <button class="btn btn-a" id="btn-app" onclick="openApp()" disabled><i class="ti ti-check" style="font-size:11px"></i> 변경 적용</button>
+                    <button class="btn" onclick="resetChg()"><i class="ti ti-x" style="font-size:11px"></i> 초기화</button>
+                    <span style="font-size:11px;color:var(--tm);">처리자 ID·이름·일시가 이력에 기록됩니다.</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="ch"><h2><i class="ti ti-clock-history"></i> 수동 변경 이력</h2></div>
+          <table><thead><tr><th>고객명</th><th>처리구분</th><th>변경 전</th><th>변경 후</th><th>사유</th><th>의사표시 일시</th><th>처리자</th><th>처리 일시</th></tr></thead>
+          <tbody id="m-log">
+            <tr><td>최○○</td><td><span class="tag tm-">수동</span></td><td><span class="dot deny"></span>수신거부</td><td><span class="dot allow"></span>수신거부 해지</td><td style="color:var(--tm);font-size:11px;">고객 직접 요청</td><td>26.06.11 09:00</td><td style="font-size:11px;">dlr_mkt_01 · 김담당</td><td>26.06.11 09:03</td></tr>
+            <tr><td>정○○</td><td><span class="tag tm-">수동</span></td><td><span class="dot none"></span>이력 없음</td><td><span class="dot deny"></span>수신거부</td><td style="color:var(--tm);font-size:11px;">—</td><td>26.06.08 15:22</td><td style="font-size:11px;">dlr_mkt_01 · 김담당</td><td>26.06.08 15:25</td></tr>
+          </tbody></table>
+        </div>
+      </div>
+
+      <!-- ══ 처리 안내 발송 ══ -->
+      <div class="page" id="page-notify">
+        <div class="flow" id="flow-b">
+          <div class="fs done" id="fs1"><div class="fi"><i class="ti ti-refresh"></i></div><span>슈어엠 수신거부 인입</span></div>
+          <div class="fa_"><i class="ti ti-arrow-right"></i></div>
+          <div class="fs done" id="fs2"><div class="fi"><i class="ti ti-database"></i></div><span>DMS DB 적재</span></div>
+          <div class="fa_"><i class="ti ti-arrow-right"></i></div>
+          <div class="fs active" id="fs3"><div class="fi"><i class="ti ti-send"></i></div><span>즉시 발송 트리거</span></div>
+          <div class="fa_"><i class="ti ti-arrow-right"></i></div>
+          <div class="fs idle" id="fs4"><div class="fi"><i class="ti ti-circle-check"></i></div><span>발송 완료</span></div>
+          <div style="margin-left:auto;"><button class="btn btn-sm" id="sim-btn" onclick="simInbound()"><i class="ti ti-player-play" style="font-size:11px"></i> 수신거부 인입 시뮬레이션</button></div>
+        </div>
+        <div class="stats">
+          <div class="sc"><div class="sl">전체 발송 건</div><div class="sv" id="ns-t">24</div><div class="ss">누적</div></div>
+          <div class="sc"><div class="sl">발송 완료</div><div class="sv" style="color:var(--tsc)" id="ns-s">20</div><div class="ss">정상 처리</div></div>
+          <div class="sc"><div class="sl">발송 대기</div><div class="sv" style="color:var(--ta)" id="ns-p">2</div><div class="ss">처리 중</div></div>
+          <div class="sc"><div class="sl">발송 실패</div><div class="sv" style="color:var(--td)" id="ns-f">2</div><div class="ss">재발송 필요</div></div>
+        </div>
+        <div class="card">
+          <div class="ch"><h2><i class="ti ti-history"></i> 발송 이력</h2><span style="font-size:11px;color:var(--tm);">DMS 적재 즉시 자동 발송 · 직접 발송 불가</span></div>
+          <div class="fb">
+            <input type="text" id="nf-q" placeholder="고객명 / 전화번호" style="width:160px;" oninput="renderN()">
+            <select id="nf-st" onchange="renderN()"><option value="">전체 발송 상태</option><option value="sent">발송</option><option value="pending">발송 대기</option><option value="fail">발송 실패</option></select>
+            <select id="nf-dl" onchange="renderN()"><option value="">전체 딜러사</option><option>코오롱오토모티브</option><option>아주오토리움</option><option>천하자동차</option></select>
+            <button class="btn" style="margin-left:auto;" onclick="toast('발송 이력 엑셀 추출 완료')"><i class="ti ti-download" style="font-size:11px"></i> 엑셀 추출</button>
+          </div>
+          <div style="overflow-x:auto;"><table><thead><tr><th>고객명</th><th>수신거부 번호</th><th>딜러사</th><th>수신거부 일시</th><th>DMS 적재</th><th>발송 상태</th><th>발송 일시</th><th>D-day</th><th>실패 사유</th><th>액션</th></tr></thead><tbody id="n-tbody"></tbody></table></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- 이력 상세 모달 -->
+<div class="mo" id="m-hist" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="md"><div class="mh"><h3>수신거부 상세 이력</h3><button class="btn btn-sm" onclick="document.getElementById('m-hist').classList.remove('open')"><i class="ti ti-x" style="font-size:11px"></i></button></div><div class="mb" id="m-hist-b"></div><div class="mf"><button class="btn" onclick="document.getElementById('m-hist').classList.remove('open')">닫기</button></div></div>
+</div>
+
+<!-- 변경 확인 모달 -->
+<div class="mo" id="m-app" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="md"><div class="mh"><h3>변경 확인</h3><button class="btn btn-sm" onclick="document.getElementById('m-app').classList.remove('open')"><i class="ti ti-x" style="font-size:11px"></i></button></div><div class="mb" id="m-app-b"></div><div class="mf"><button class="btn" onclick="document.getElementById('m-app').classList.remove('open')">취소</button><button class="btn btn-a" onclick="confApp()">확인 및 적용</button></div></div>
+</div>
+
+<!-- 재발송 모달 -->
+<div class="mo" id="m-rs" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="md"><div class="mh"><h3>재발송 확인</h3><button class="btn btn-sm" onclick="document.getElementById('m-rs').classList.remove('open')"><i class="ti ti-x" style="font-size:11px"></i></button></div><div class="mb" id="m-rs-b"></div><div class="mf"><button class="btn" onclick="document.getElementById('m-rs').classList.remove('open')">취소</button><button class="btn btn-a" onclick="confRs()">재발송 실행</button></div></div>
+</div>
+
+<!-- 발송 상세 모달 -->
+<div class="mo" id="m-nd" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="md"><div class="mh"><h3>발송 상세</h3><button class="btn btn-sm" onclick="document.getElementById('m-nd').classList.remove('open')"><i class="ti ti-x" style="font-size:11px"></i></button></div><div class="mb" id="m-nd-b"></div><div class="mf"><button class="btn" onclick="document.getElementById('m-nd').classList.remove('open')">닫기</button></div></div>
+</div>
+
+<div class="toast" id="toast-el"><i class="ti ti-circle-check" style="color:var(--tsc)"></i><span id="toast-msg"></span></div>
+
+<script>
+const hData=[
+  {name:'박○○',phone:'010-****-3421',channel:'DLR',dealer:'코오롱오토모티브',status:'deny',expressed:'26.06.26 14:32',processed:'26.06.26 14:32',type:'sureem',notify:'성공',sms:'N',call:'N',email:'N'},
+  {name:'이○○',phone:'010-****-8824',channel:'DLR',dealer:'아주오토리움',status:'allow',expressed:'26.06.25 09:11',processed:'26.06.25 09:11',type:'sureem',notify:'성공',sms:'Y',call:'Y',email:'Y'},
+  {name:'김○○',phone:'010-****-3421',channel:'DLR',dealer:'코오롱오토모티브',status:'deny',expressed:'26.06.14 09:12',processed:'26.06.14 09:12',type:'sureem',notify:'미발송',sms:'N',call:'N',email:'N'},
+  {name:'이○○',phone:'010-****-7810',channel:'DLR',dealer:'코오롱오토모티브',status:'deny',expressed:'26.06.18 11:45',processed:'26.06.18 11:45',type:'sureem',notify:'미발송',sms:'N',call:'N',email:'N'},
+  {name:'박○○',phone:'010-****-2255',channel:'DLR',dealer:'코오롱오토모티브',status:'deny',expressed:'26.06.20 16:30',processed:'26.06.20 16:30',type:'sureem',notify:'미발송',sms:'N',call:'N',email:'N'},
+  {name:'최○○',phone:'010-****-5512',channel:'DLR',dealer:'천하자동차',status:'allow',expressed:'26.06.11 09:00',processed:'26.06.11 09:03',type:'manual',notify:'성공',sms:'Y',call:'N',email:'N'},
+  {name:'정○○',phone:'010-****-1892',channel:'DLR',dealer:'코오롱오토모티브',status:'deny',expressed:'26.06.08 15:22',processed:'26.06.08 15:25',type:'manual',notify:'성공',sms:'N',call:'N',email:'N'},
+];
+const ldDB=[
+  {id:1,name:'박민준',init:'박',phone:'010-3344-****',dealer:'코오롱오토모티브',car:'23가 1234',model:'XC60 B5 AWD',source:'DMS 리드',status:'deny',expressed:'26.06.05 14:22',typeTag:'sureem',history:[{date:'26.06.05 14:22',action:'수신거부',type:'sureem',by:'슈어엠 자동연동',reason:'080 수신거부 접수'},{date:'26.05.10 09:30',action:'수신거부 해지',type:'manual',by:'dlr_mkt_01 · 김담당',reason:'고객 요청 해지'},{date:'26.04.01 11:00',action:'수신거부',type:'sureem',by:'슈어엠 자동연동',reason:'080 수신거부 접수'}]},
+  {id:2,name:'이수진',init:'이',phone:'010-7712-****',dealer:'코오롱오토모티브',car:'21나 5566',model:'S90 B6 AWD',source:'DMS 리드',status:'allow',expressed:'26.05.20 16:00',typeTag:'manual',history:[{date:'26.05.20 16:00',action:'수신거부 해지',type:'manual',by:'dlr_mkt_01 · 김담당',reason:'고객 직접 요청'},{date:'26.04.12 10:45',action:'수신거부',type:'sureem',by:'슈어엠 자동연동',reason:'080 수신거부 접수'}]},
+  {id:3,name:'최준혁',init:'최',phone:'010-9900-****',dealer:'아주오토리움',car:'22다 9988',model:'XC90 B6 AWD',source:'DMS 리드',status:'none',expressed:'—',typeTag:'none',history:[]},
+  {id:4,name:'강지영',init:'강',phone:'010-5522-****',dealer:'코오롱오토모티브',car:'24라 3377',model:'C40 Recharge',source:'DMS 리드',status:'deny',expressed:'26.06.20 08:50',typeTag:'sureem',history:[{date:'26.06.20 08:50',action:'수신거부',type:'sureem',by:'슈어엠 자동연동',reason:'080 수신거부 접수'}]},
+  {id:5,name:'김태호',init:'김',phone:'010-3311-****',dealer:'천하자동차',car:'20마 6655',model:'XC40 B4',source:'DMS 리드',status:'deny',expressed:'26.06.15 13:10',typeTag:'sureem',history:[{date:'26.06.15 13:10',action:'수신거부',type:'sureem',by:'슈어엠 자동연동',reason:'080 수신거부 접수'}]},
+];
+const ibDB=[{name:'박○○',phone:'010-****-3421',dealer:'코오롱오토모티브',expressed:'26.06.26 14:32'},{name:'이○○',phone:'010-****-7810',dealer:'코오롱오토모티브',expressed:'26.06.18 11:45'}];
+let nRecs=[
+  {id:1,name:'박○○',phone:'010-****-3421',dealer:'코오롱오토모티브',optoutAt:'26.06.26 14:32',loadedAt:'26.06.26 14:32',status:'sent',sentAt:'26.06.26 14:32',dday:null,failReason:null},
+  {id:2,name:'이○○',phone:'010-****-7810',dealer:'코오롱오토모티브',optoutAt:'26.06.26 11:45',loadedAt:'26.06.26 11:45',status:'pending',sentAt:null,dday:8,failReason:null},
+  {id:3,name:'김○○',phone:'010-****-2255',dealer:'코오롱오토모티브',optoutAt:'26.06.25 09:12',loadedAt:'26.06.25 09:12',status:'fail',sentAt:null,dday:9,failReason:'수신번호 결번 (통신사 오류)'},
+  {id:4,name:'최○○',phone:'010-****-5512',dealer:'천하자동차',optoutAt:'26.06.24 16:30',loadedAt:'26.06.24 16:30',status:'sent',sentAt:'26.06.24 16:31',dday:null,failReason:null},
+  {id:5,name:'정○○',phone:'010-****-1892',dealer:'코오롱오토모티브',optoutAt:'26.06.23 10:00',loadedAt:'26.06.23 10:01',status:'sent',sentAt:'26.06.23 10:01',dday:null,failReason:null},
+  {id:6,name:'강○○',phone:'010-****-3377',dealer:'아주오토리움',optoutAt:'26.06.22 08:50',loadedAt:'26.06.22 08:51',status:'fail',sentAt:null,dday:12,failReason:'발송 한도 초과 (일일 한도)'},
+  {id:7,name:'윤○○',phone:'010-****-2244',dealer:'코오롱오토모티브',optoutAt:'26.06.21 13:10',loadedAt:'26.06.21 13:10',status:'sent',sentAt:'26.06.21 13:11',dday:null,failReason:null},
+  {id:8,name:'임○○',phone:'010-****-6655',dealer:'천하자동차',optoutAt:'26.06.20 09:44',loadedAt:'26.06.20 09:45',status:'sent',sentAt:'26.06.20 09:45',dday:null,failReason:null},
+  {id:9,name:'한○○',phone:'010-****-9900',dealer:'아주오토리움',optoutAt:'26.06.19 15:22',loadedAt:'26.06.19 15:22',status:'sent',sentAt:'26.06.19 15:23',dday:null,failReason:null},
+  {id:10,name:'오○○',phone:'010-****-4411',dealer:'코오롱오토모티브',optoutAt:'26.06.18 11:05',loadedAt:'26.06.18 11:06',status:'sent',sentAt:'26.06.18 11:06',dday:null,failReason:null},
+];
+let nxtId=11,simRun=false,selLd=null,selChg=null,pendRsId=null,logCnt=0;
+const avc=[['#EFF6FF','#1D4ED8'],['#F0FDF4','#15803D'],['#FFFBEB','#B45309'],['#FDF4FF','#7E22CE'],['#FFF1F2','#BE123C']];
+
+function showPage(p,btn){
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.ni').forEach(x=>x.classList.remove('active'));
+  document.getElementById('page-'+p).classList.add('active');
+  btn.classList.add('active');
+  const t={dashboard:'대시보드',sync:'슈어엠 연동 현황',history:'수신거부 이력 조회',manual:'수동 관리 (DLR)',notify:'처리 안내 발송'};
+  document.getElementById('page-title').textContent=t[p]||p;
+  if(p==='history')renderHist();
+  if(p==='notify')renderN();
+}
+
+function toast(msg,err){
+  const el=document.getElementById('toast-el');
+  document.getElementById('toast-msg').textContent=msg;
+  el.querySelector('i').style.color=err?'var(--td)':'var(--tsc)';
+  el.classList.add('show');clearTimeout(el._t);
+  el._t=setTimeout(()=>el.classList.remove('show'),2800);
+}
+
+function nowTs(){const d=new Date();return`26.06.26 ${d.getHours().toString().padStart(2,'0')}:${d.getMinutes().toString().padStart(2,'0')}`;}
+function sdot(s){return s==='deny'?'<span class="dot deny"></span>':s==='allow'?'<span class="dot allow"></span>':'<span class="dot none"></span>';}
+function slbl(s){return s==='deny'?'수신거부':s==='allow'?'수신거부 해지':'이력 없음';}
+function sbcl(s){return s==='deny'?'bdn':s==='allow'?'bs':'bn';}
+function chip(v,l){return`<span class="chip ${v==='Y'?'cy':v==='N'?'cn':'c-'}">${l} ${v||'—'}</span>`;}
+
+/* Dashboard */
+function simSync(){
+  const pg=document.getElementById('sync-prog'),bar=document.getElementById('sync-bar'),msg=document.getElementById('sync-msg');
+  pg.style.display='block';const st=['슈어엠 서버 연결 중...','수신거부 데이터 수신 중...','DMS DB 업데이트 중...','동기화 완료'];
+  let i=0;bar.style.width='0%';
+  const iv=setInterval(()=>{i++;bar.style.width=(i*25)+'%';msg.textContent=st[i-1]||st[3];if(i>=4){clearInterval(iv);document.getElementById('sync-time').textContent='방금 전';setTimeout(()=>{pg.style.display='none';toast('슈어엠 동기화 완료 — 신규 1건 수신');},600);}},600);
+}
+let pCnt=3;
+function dashSend(rid,name){
+  const row=document.getElementById(rid);if(!row)return;
+  const btn=row.querySelector('button');btn.disabled=true;btn.innerHTML='<i class="ti ti-check" style="font-size:10px"></i> 발송완료';
+  btn.className='btn btn-sm';btn.style.color='var(--tsc)';
+  pCnt=Math.max(0,pCnt-1);document.getElementById('s-pending').textContent=pCnt;
+  document.getElementById('pend-badge').textContent=pCnt+'건 미발송';toast(name+' 처리 안내 문자 발송 완료');
+}
+
+/* Sync log */
+function addLog(){
+  logCnt++;
+  const dls=['코오롱오토모티브','아주오토리움','에이치모터스'];
+  const dl=dls[logCnt%dls.length],ph='010-****-'+(Math.floor(Math.random()*9000)+1000),isRv=logCnt%3===0;
+  const now=new Date(),ts=`${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}:${now.getSeconds().toString().padStart(2,'0')}`;
+  const item=document.createElement('div');item.className='li';item.style.background='var(--bgs)';
+  item.innerHTML=`<span style="color:var(--tm);white-space:nowrap;font-family:var(--fm)">${ts}</span><span class="tag ts-">슈어엠</span><span>${dl} — ${ph} ${isRv?'수신거부 해지':'수신거부'}</span><span class="bdg bs" style="margin-left:auto">처리완료</span>`;
+  document.getElementById('new-logs').prepend(item);setTimeout(()=>item.style.background='',2000);
+  if(!isRv){document.getElementById('s-total').textContent=parseInt(document.getElementById('s-total').textContent)+1;document.getElementById('s-month').textContent=parseInt(document.getElementById('s-month').textContent)+1;}
+  toast(`신규 ${isRv?'수신거부 해지':'수신거부'} 수신 — ${dl}`);
+}
+
+/* History */
+function renderHist(){
+  const q=document.getElementById('h-q').value.toLowerCase(),ch=document.getElementById('h-ch').value,dl=document.getElementById('h-dl').value,st=document.getElementById('h-st').value;
+  const data=hData.filter(r=>(!q||r.name.includes(q)||r.phone.includes(q))&&(!ch||r.channel===ch)&&(!dl||r.dealer===dl)&&(!st||r.status===st));
+  const tb=document.getElementById('h-tbody');
+  if(!data.length){tb.innerHTML='<tr><td colspan="11" style="text-align:center;padding:24px;color:var(--tm);">검색 결과가 없습니다.</td></tr>';return;}
+  tb.innerHTML=data.map((r,i)=>`<tr class="tr-c" onclick="showHD(${hData.indexOf(r)})">
+    <td>${r.name}</td><td style="font-family:var(--fm);font-size:11px">${r.phone}</td>
+    <td><span class="tag td-">DLR</span></td><td>${r.dealer}</td>
+    <td>${sdot(r.status)}${slbl(r.status)}</td>
+    <td>${r.expressed}</td><td>${r.processed}</td>
+    <td><span class="tag ${r.type==='sureem'?'ts-':'tm-'}">${r.type==='sureem'?'자동 연동':'수동'}</span></td>
+    <td><span class="bdg ${r.notify==='성공'?'bs':r.notify==='실패'?'bdn':'bw'}">${r.notify}</span></td>
+    <td style="display:flex;gap:3px;flex-wrap:wrap;">${chip(r.sms,'SMS')}${chip(r.call,'전화')}${chip(r.email,'메일')}</td>
+    <td><button class="btn btn-sm" onclick="event.stopPropagation();showHD(${hData.indexOf(r)})"><i class="ti ti-eye" style="font-size:11px"></i></button></td>
+  </tr>`).join('');
+}
+function showHD(i){
+  const r=hData[i];
+  document.getElementById('m-hist-b').innerHTML=`<div class="dg" style="margin-bottom:12px;">
+    <div class="di"><div class="k">고객명</div><div class="v">${r.name}</div></div>
+    <div class="di"><div class="k">수신거부 번호</div><div class="v" style="font-family:var(--fm)">${r.phone}</div></div>
+    <div class="di"><div class="k">딜러사</div><div class="v">${r.dealer}</div></div>
+    <div class="di"><div class="k">처리구분</div><div class="v">${sdot(r.status)}${slbl(r.status)}</div></div>
+    <div class="di"><div class="k">처리 유형</div><div class="v"><span class="tag ${r.type==='sureem'?'ts-':'tm-'}">${r.type==='sureem'?'자동 연동':'수동'}</span></div></div>
+    <div class="di"><div class="k">의사표시 일시</div><div class="v">${r.expressed}</div></div>
+  </div>
+  <hr class="dvd"><div class="sl-" style="margin-bottom:6px;">채널별 동의 현황</div>
+  <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px;">${chip(r.sms,'SMS')}${chip(r.call,'전화')}${chip(r.email,'이메일')}</div>
+  <hr class="dvd"><div class="sl-" style="margin-bottom:5px;">통지 발송</div>
+  <span class="bdg ${r.notify==='성공'?'bs':r.notify==='실패'?'bdn':'bw'}">${r.notify}</span>`;
+  document.getElementById('m-hist').classList.add('open');
+}
+
+/* Manual inbound */
+function srchIb(){
+  const q=document.getElementById('ib-q').value.toLowerCase().trim();
+  if(!q){document.getElementById('ib-res').innerHTML='<div class="es"><i class="ti ti-inbox"></i><p>수신거부 인입 번호 또는 고객명을 검색하세요.</p></div>';return;}
+  const res=ibDB.filter(r=>r.name.toLowerCase().includes(q)||r.phone.includes(q));
+  if(!res.length){document.getElementById('ib-res').innerHTML='<div class="es"><i class="ti ti-search-off"></i><p>검색 결과가 없습니다.</p></div>';return;}
+  document.getElementById('ib-res').innerHTML=res.map(r=>`<div style="padding:12px 16px;border-bottom:.5px solid var(--bd);display:flex;align-items:center;gap:12px;">
+    <div><div style="font-size:13px;font-weight:500;">${r.name}</div><div style="font-size:11px;color:var(--tm);">${r.phone} · ${r.dealer}</div></div>
+    <div style="margin-left:auto;display:flex;gap:8px;align-items:center;">
+      <span class="bdg bdn">수신거부 대기</span><span style="font-size:11px;color:var(--tm);">${r.expressed}</span>
+      <button class="btn btn-sm btn-a" onclick="toast('${r.name} 수신거부 처리 완료 — 이력 기록됨')"><i class="ti ti-check" style="font-size:11px"></i> 처리</button>
+    </div>
+  </div>`).join('');
+}
+
+/* Manual lead */
+function srchLd(){
+  const q=document.getElementById('ld-q').value.toLowerCase().trim(),dl=document.getElementById('ld-dl').value;
+  closeLd();
+  if(!q&&!dl){document.getElementById('ld-list').innerHTML='<div class="es"><i class="ti ti-users"></i><p>고객명, 전화번호 또는 차량번호로 검색하세요.</p></div>';return;}
+  const res=ldDB.filter(r=>(!q||r.name.includes(q)||r.phone.includes(q)||r.car.includes(q)||r.model.toLowerCase().includes(q))&&(!dl||r.dealer===dl));
+  if(!res.length){document.getElementById('ld-list').innerHTML='<div class="es"><i class="ti ti-search-off"></i><p>검색 결과가 없습니다.</p></div>';return;}
+  document.getElementById('ld-list').innerHTML=res.map(r=>{
+    const [bg,col]=avc[ldDB.indexOf(r)%avc.length];
+    return`<div class="lr" onclick="openLd(${r.id})">
+      <div class="av" style="background:${bg};color:${col};">${r.init}</div>
+      <div style="flex:1;"><div style="font-size:13px;font-weight:500;">${r.name}</div><div style="font-size:11px;color:var(--tm);margin-top:1px;">${r.phone} · ${r.dealer}</div></div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px;"><span class="bdg ${sbcl(r.status)}">${slbl(r.status)}</span><span style="font-size:11px;color:var(--tm);">${r.model}</span></div>
+      <i class="ti ti-chevron-right" style="font-size:14px;color:var(--tm);margin-left:4px;"></i>
+    </div>`;}).join('');
+}
+function openLd(id){
+  selLd=ldDB.find(r=>r.id===id);if(!selLd)return;const r=selLd;
+  const [bg,col]=avc[ldDB.indexOf(r)%avc.length];
+  document.getElementById('ld-av').textContent=r.init;document.getElementById('ld-av').style.background=bg;document.getElementById('ld-av').style.color=col;
+  document.getElementById('ld-nm').textContent=r.name;document.getElementById('ld-ph').textContent=r.phone;
+  const sb=document.getElementById('ld-sb');sb.className='bdg '+sbcl(r.status);sb.textContent=slbl(r.status);
+  document.getElementById('ld-dlv').textContent=r.dealer;document.getElementById('ld-src').textContent=r.source;
+  document.getElementById('ld-car').textContent=r.car;document.getElementById('ld-mod').textContent=r.model;
+  document.getElementById('ld-exp').textContent=r.expressed;
+  document.getElementById('ld-typ').innerHTML=r.typeTag==='sureem'?'<span class="tag ts-">자동 연동 (슈어엠)</span>':r.typeTag==='manual'?'<span class="tag tm-">수동</span>':'<span style="color:var(--tm);font-size:12px;">없음</span>';
+  document.getElementById('ld-ch').innerHTML=[['sms','SMS'],['call','전화'],['email','이메일']].map(([k,l])=>chip(r.status==='deny'?'N':r.status==='allow'?'Y':'—',l)).join('');
+  renderTl(r);resetChg();
+  document.getElementById('ld-list').style.display='none';document.getElementById('ld-det').style.display='block';swDt('i');
+}
+function renderTl(r){
+  const tl=document.getElementById('ld-tl');
+  if(!r.history.length){tl.innerHTML='<div class="es" style="padding:20px;"><i class="ti ti-history"></i><p>수신거부 이력이 없습니다.</p></div>';return;}
+  tl.innerHTML=r.history.map(h=>{
+    const isDeny=h.action.includes('거부')&&!h.action.includes('해지');
+    return`<div class="tli"><div class="tld" style="background:${isDeny?'#DC2626':'#16A34A'};"></div>
+    <div class="tlb"><div class="tlt">${h.action}</div><div class="tlm"><span>${h.date}</span><span>·</span><span class="tag ${h.type==='sureem'?'ts-':'tm-'}">${h.type==='sureem'?'자동 연동':'수동'}</span><span>·</span><span>${h.by}</span>${h.reason?`<span>·</span><span>${h.reason}</span>`:''}</div></div></div>`;}).join('');
+}
+function closeLd(){document.getElementById('ld-det').style.display='none';document.getElementById('ld-list').style.display='block';selLd=null;selChg=null;}
+function swDt(t){
+  ['i','h','c'].forEach(x=>{document.getElementById('dt-'+x).classList.remove('active');document.getElementById('dt-'+x+'-c').style.display='none';});
+  document.getElementById('dt-'+t).classList.add('active');document.getElementById('dt-'+t+'-c').style.display='block';
+}
+function pickChg(v){
+  selChg=v;
+  document.getElementById('opt-deny').className='ro'+(v==='deny'?' sd':'');
+  document.getElementById('opt-allow').className='ro'+(v==='allow'?' sa':'');
+  document.getElementById('btn-app').disabled=false;
+  const wb=document.getElementById('chg-w');wb.classList.add('show');
+  document.getElementById('chg-wt').textContent=v==='deny'?'수신거부 처리 시 VCK·DLR 모든 마케팅 채널이 일괄 opt-out 처리됩니다.':'수신거부 해지 처리 시 SMS·전화·이메일 채널이 재동의 상태로 변경됩니다.';
+}
+function resetChg(){
+  selChg=null;document.getElementById('opt-deny').className='ro';document.getElementById('opt-allow').className='ro';
+  document.getElementById('btn-app').disabled=true;document.getElementById('chg-w').classList.remove('show');document.getElementById('chg-r').value='';
+}
+function openApp(){
+  if(!selChg||!selLd)return;const r=selLd,reason=document.getElementById('chg-r').value.trim()||'—';
+  const action=selChg==='deny'?'수신거부 처리':'수신거부 해지';
+  document.getElementById('m-app-b').innerHTML=`<p style="color:var(--ts);margin-bottom:12px;"><strong>${r.name}</strong> 고객의 수신동의 상태를 <strong>${action}</strong>로 변경합니다.</p>
+  <div style="background:var(--s1);border-radius:var(--r);padding:10px 12px;font-size:12px;line-height:1.8;border:.5px solid var(--bd);">
+    <div class="dr"><span class="k">처리 대상</span><span>${r.name} (${r.phone})</span></div>
+    <div class="dr"><span class="k">딜러사</span><span>${r.dealer}</span></div>
+    <div class="dr"><span class="k">변경 내용</span><span>→ ${action}</span></div>
+    <div class="dr"><span class="k">사유</span><span>${reason}</span></div>
+    <div class="dr"><span class="k">처리자</span><span>dlr_mkt_01 · 김담당</span></div>
+  </div>
+  <div style="margin-top:10px;font-size:12px;color:var(--tw);"><i class="ti ti-alert-triangle" style="font-size:12px;"></i> 이 작업은 수신거부 이력에 기록됩니다.</div>`;
+  document.getElementById('m-app').classList.add('open');
+}
+function confApp(){
+  document.getElementById('m-app').classList.remove('open');if(!selLd||!selChg)return;
+  const r=selLd,reason=document.getElementById('chg-r').value.trim()||'—',prev=r.status;
+  r.status=selChg;const ts=nowTs(),action=selChg==='deny'?'수신거부':'수신거부 해지';
+  r.history.unshift({date:ts,action,type:'manual',by:'dlr_mkt_01 · 김담당',reason});
+  const sb=document.getElementById('ld-sb');sb.className='bdg '+sbcl(r.status);sb.textContent=slbl(r.status);
+  document.getElementById('ld-ch').innerHTML=[['sms','SMS'],['call','전화'],['email','이메일']].map(([k,l])=>chip(r.status==='deny'?'N':r.status==='allow'?'Y':'—',l)).join('');
+  renderTl(r);
+  const tb=document.getElementById('m-log'),row=document.createElement('tr');
+  row.style.background='var(--bgs)';
+  row.innerHTML=`<td>${r.name}</td><td><span class="tag tm-">수동</span></td><td>${sdot(prev)}${slbl(prev)}</td><td>${sdot(r.status)}${slbl(r.status)}</td><td style="color:var(--tm);font-size:11px;">${reason}</td><td>${ts}</td><td style="font-size:11px;">dlr_mkt_01 · 김담당</td><td>${ts}</td>`;
+  tb.prepend(row);setTimeout(()=>row.style.background='',2000);
+  resetChg();toast(`${r.name} — ${action} 완료 (이력 기록됨)`);swDt('h');
+}
+
+/* Tab switcher */
+function swTab(tabId,btn){
+  document.querySelectorAll('#page-manual .tc').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('#page-manual .tab-bar .tb').forEach(b=>b.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');btn.classList.add('active');
+}
+
+/* Notify */
+function nBdg(s){
+  if(s==='sent')return'<span class="bdg bs"><i class="ti ti-check" style="font-size:10px"></i> 발송</span>';
+  if(s==='pending')return'<span class="bdg bac"><span class="sp"></span> 발송 대기</span>';
+  return'<span class="bdg bdn"><i class="ti ti-x" style="font-size:10px"></i> 발송 실패</span>';
+}
+function nDD(r){
+  if(r.status==='sent'||r.dday===null)return'—';
+  if(r.dday<=3)return`<span class="bdg bdn">D-${r.dday}</span>`;
+  if(r.dday<=7)return`<span class="bdg bw">D-${r.dday}</span>`;
+  return`<span class="bdg bn">D-${r.dday}</span>`;
+}
+function renderN(){
+  const q=document.getElementById('nf-q').value.toLowerCase(),st=document.getElementById('nf-st').value,dl=document.getElementById('nf-dl').value;
+  const data=nRecs.filter(r=>(!q||r.name.includes(q)||r.phone.includes(q))&&(!st||r.status===st)&&(!dl||r.dealer===dl));
+  const tb=document.getElementById('n-tbody');
+  if(!data.length){tb.innerHTML='<tr><td colspan="10" style="text-align:center;padding:24px;color:var(--tm);">검색 결과가 없습니다.</td></tr>';return;}
+  tb.innerHTML=data.map(r=>`<tr class="tr-c lv" id="nr-${r.id}" onclick="showND(${r.id})">
+    <td>${r.name}</td><td style="font-family:var(--fm);font-size:11px;">${r.phone}</td><td>${r.dealer}</td>
+    <td>${r.optoutAt}</td><td>${r.loadedAt}</td>
+    <td>${nBdg(r.status)}</td>
+    <td style="color:var(--ts);">${r.sentAt||'—'}</td>
+    <td>${nDD(r)}</td>
+    <td style="font-size:11px;color:var(--td);max-width:130px;">${r.failReason||'—'}</td>
+    <td onclick="event.stopPropagation()">
+      ${r.status==='fail'?`<button class="btn btn-sm btn-d" onclick="openRs(${r.id})"><i class="ti ti-refresh" style="font-size:11px"></i> 재발송</button>`:`<button class="btn btn-sm" onclick="event.stopPropagation();showND(${r.id})"><i class="ti ti-eye" style="font-size:11px"></i></button>`}
+    </td>
+  </tr>`).join('');
+  updNS();
+}
+function updNS(){
+  document.getElementById('ns-t').textContent=nRecs.length;
+  document.getElementById('ns-s').textContent=nRecs.filter(r=>r.status==='sent').length;
+  document.getElementById('ns-p').textContent=nRecs.filter(r=>r.status==='pending').length;
+  document.getElementById('ns-f').textContent=nRecs.filter(r=>r.status==='fail').length;
+}
+function showND(id){
+  const r=nRecs.find(x=>x.id===id);if(!r)return;
+  document.getElementById('m-nd-b').innerHTML=`
+    ${r.status==='fail'?`<div class="eb"><i class="ti ti-alert-triangle" style="font-size:13px;flex-shrink:0;"></i><span>발송 실패: ${r.failReason}</span></div>`:''}
+    <div class="sl-" style="margin-bottom:6px;">발송 정보</div>
+    <div class="dr"><span class="k">고객명</span><span>${r.name}</span></div>
+    <div class="dr"><span class="k">수신거부 번호</span><span style="font-family:var(--fm)">${r.phone}</span></div>
+    <div class="dr"><span class="k">딜러사</span><span>${r.dealer}</span></div>
+    <div class="dr"><span class="k">수신거부 일시</span><span>${r.optoutAt}</span></div>
+    <div class="dr"><span class="k">DMS 적재 일시</span><span>${r.loadedAt}</span></div>
+    <div class="dr"><span class="k">발송 상태</span><span>${nBdg(r.status)}</span></div>
+    <div class="dr"><span class="k">발송 일시</span><span>${r.sentAt||'—'}</span></div>
+    ${r.dday?`<div class="dr"><span class="k">법정 기한</span><span>${nDD(r)} (14일 이내)</span></div>`:''}
+    <div class="sl-" style="margin-bottom:4px;margin-top:12px;">발송 문자 내용</div>
+    <div class="mp"><strong>${r.dealer}</strong><br>${r.optoutAt.split(' ')[0]}, 고객님께서는 볼보자동차코리아 공식 딜러사 <strong>${r.dealer}</strong>의 마케팅 활용에 대한 수신거부를 요청하셨으며, 해당 요청이 ${r.sentAt||'처리 중'} 최종 처리되었음을 안내드립니다.</div>
+    ${r.status==='fail'?`<div style="margin-top:12px;"><button class="btn btn-d" onclick="document.getElementById('m-nd').classList.remove('open');openRs(${r.id})"><i class="ti ti-refresh" style="font-size:11px"></i> 재발송하기</button></div>`:''}`;
+  document.getElementById('m-nd').classList.add('open');
+}
+function openRs(id){
+  pendRsId=id;const r=nRecs.find(x=>x.id===id);if(!r)return;
+  document.getElementById('m-rs-b').innerHTML=`<p style="color:var(--ts);margin-bottom:12px;">아래 건에 대해 안내 문자를 재발송합니다. 발송은 시스템이 자동으로 처리합니다.</p>
+    <div class="dr"><span class="k">고객명</span><span>${r.name}</span></div>
+    <div class="dr"><span class="k">수신거부 번호</span><span style="font-family:var(--fm)">${r.phone}</span></div>
+    <div class="dr"><span class="k">딜러사</span><span>${r.dealer}</span></div>
+    <div class="dr"><span class="k">기존 실패 사유</span><span style="color:var(--td);">${r.failReason}</span></div>
+    <div class="dr"><span class="k">법정 기한</span><span>${nDD(r)}</span></div>
+    <div class="mp" style="margin-top:10px;"><strong>${r.dealer}</strong><br>${r.optoutAt.split(' ')[0]}, 고객님께서는 볼보자동차코리아 공식 딜러사 <strong>${r.dealer}</strong>의 마케팅 활용에 대한 수신거부를 요청하셨으며, 해당 요청이 처리되었음을 안내드립니다.</div>`;
+  document.getElementById('m-rs').classList.add('open');
+}
+function confRs(){
+  document.getElementById('m-rs').classList.remove('open');
+  const r=nRecs.find(x=>x.id===pendRsId);if(!r)return;
+  r.status='pending';r.failReason=null;renderN();flsh(r.id,false);toast(`${r.name} 재발송 요청 — 시스템 처리 중`);
+  setTimeout(()=>{r.status='sent';r.sentAt=nowTs();r.dday=null;renderN();flsh(r.id,false);toast(`${r.name} 재발송 완료`);},2200);
+}
+
+/* Simulation */
+function setFlow(s1,s2,s3,s4){
+  [['fs1',s1],['fs2',s2],['fs3',s3],['fs4',s4]].forEach(([id,st])=>{document.getElementById(id).className='fs '+st;});
+}
+function simInbound(){
+  if(simRun)return;simRun=true;
+  const btn=document.getElementById('sim-btn');btn.disabled=true;btn.innerHTML='<span class="sp"></span> 처리 중...';
+  const names=['권○○','신○○','조○○','허○○','유○○'];
+  const name=names[nxtId%names.length],phone='010-****-'+(Math.floor(Math.random()*9000)+1000),ts=nowTs(),willFail=Math.random()<0.25;
+  setFlow('active','idle','idle','idle');
+  setTimeout(()=>setFlow('done','active','idle','idle'),600);
+  setTimeout(()=>{
+    setFlow('done','done','active','idle');
+    const rec={id:nxtId++,name,phone,dealer:'코오롱오토모티브',optoutAt:ts,loadedAt:ts,status:'pending',sentAt:null,dday:14,failReason:null};
+    nRecs.unshift(rec);renderN();toast(`${name} 수신거부 DMS 적재 완료 — 발송 대기 중`);
+    setTimeout(()=>{
+      setFlow('done','done','done','active');
+      setTimeout(()=>{
+        if(willFail){rec.status='fail';rec.failReason='수신번호 결번 (통신사 오류)';renderN();flsh(rec.id,true);toast(`${name} 발송 실패 — 재발송 필요`,true);}
+        else{rec.status='sent';rec.sentAt=nowTs();rec.dday=null;renderN();flsh(rec.id,false);toast(`${name} 처리 안내 문자 발송 완료`);}
+        setFlow('done','done','done','done');
+        setTimeout(()=>{setFlow('done','done','active','idle');btn.disabled=false;btn.innerHTML='<i class="ti ti-player-play" style="font-size:11px"></i> 수신거부 인입 시뮬레이션';simRun=false;},800);
+      },900);
+    },1200);
+  },1200);
+}
+function flsh(id,fail){
+  const row=document.getElementById('nr-'+id);if(!row)return;
+  row.classList.add(fail?'ffl':'fl');setTimeout(()=>row.classList.remove('fl','ffl'),1800);
+}
+
+renderHist();renderN();
+</script>
+</body>
+</html>
